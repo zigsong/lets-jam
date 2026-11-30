@@ -60,7 +60,8 @@ async function getAccessToken(): Promise<string> {
     }),
   });
   const json = await res.json();
-  if (!res.ok) throw new Error(`액세스 토큰 발급 실패: ${JSON.stringify(json)}`);
+  if (!res.ok)
+    throw new Error(`액세스 토큰 발급 실패: ${JSON.stringify(json)}`);
 
   cachedToken = { value: json.access_token, exp: now + json.expires_in };
   return json.access_token;
@@ -96,14 +97,18 @@ async function sendToToken(
   );
 
   const text = await res.text();
-  if (res.ok) return { invalid: false, status: res.status, detail: text.slice(0, 200) };
+  if (res.ok)
+    return { invalid: false, status: res.status, detail: text.slice(0, 200) };
 
   let status: string | undefined;
   try {
     const err = JSON.parse(text);
     status = err?.error?.details?.[0]?.errorCode ?? err?.error?.status;
-  } catch (_) { /* noop */ }
-  const invalid = res.status === 404 ||
+  } catch (_) {
+    /* noop */
+  }
+  const invalid =
+    res.status === 404 ||
     status === "UNREGISTERED" ||
     status === "INVALID_ARGUMENT";
   return { invalid, status: res.status, detail: text.slice(0, 300) };
@@ -137,12 +142,18 @@ Deno.serve(async (req) => {
     // 문구 구성: 작성자 닉네임 + 댓글 내용
     const [{ data: actor }, { data: comment }] = await Promise.all([
       n.actor_id
-        ? supabase.from("profiles").select("nickname").eq("id", n.actor_id)
-          .maybeSingle()
+        ? supabase
+            .from("profiles")
+            .select("nickname")
+            .eq("id", n.actor_id)
+            .maybeSingle()
         : Promise.resolve({ data: null }),
       n.comment_id
-        ? supabase.from("comments").select("content").eq("id", n.comment_id)
-          .maybeSingle()
+        ? supabase
+            .from("comments")
+            .select("content")
+            .eq("id", n.comment_id)
+            .maybeSingle()
         : Promise.resolve({ data: null }),
     ]);
 
@@ -178,10 +189,10 @@ Deno.serve(async (req) => {
 
     // 무효 토큰 정리
     if (invalidTokens.length > 0) {
-      await supabase.from("user_devices").delete().in(
-        "fcm_token",
-        invalidTokens,
-      );
+      await supabase
+        .from("user_devices")
+        .delete()
+        .in("fcm_token", invalidTokens);
     }
 
     return new Response(

@@ -146,7 +146,7 @@ class _ModalState extends State<Modal> {
   }
 }
 
-void showModal({
+Future<void> showModal({
   required BuildContext context,
   String? title,
   required dynamic desc,
@@ -156,7 +156,7 @@ void showModal({
   Future<void> Function()? asyncOnConfirm,
   VoidCallback? onCancel,
 }) {
-  showGeneralDialog(
+  return showGeneralDialog<void>(
     context: context,
     barrierDismissible: true,
     barrierLabel: "다이얼로그 닫기",

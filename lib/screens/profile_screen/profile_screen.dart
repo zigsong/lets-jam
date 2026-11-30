@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:get/get.dart';
+import 'package:go_router/go_router.dart';
 import 'package:lets_jam/controllers/session_controller.dart';
 import 'package:lets_jam/models/profile_model.dart';
 import 'package:lets_jam/models/session_enum.dart';
@@ -37,11 +38,15 @@ class _ProfileScreenState extends State<ProfileScreen> {
 
   ProfileModel? _targetUser;
 
-  ProfileModel? get profile => _targetUser ?? sessionController.user.value;
+  ProfileModel? get profile {
+    if (widget.profileId == null) return sessionController.user.value;
+    if (_targetUser == null) return null;
+    return isMyProfile ? sessionController.user.value : _targetUser;
+  }
 
   bool get isMyProfile =>
-      _targetUser == null ||
-      _targetUser?.id == sessionController.user.value?.id;
+      widget.profileId == null ||
+      widget.profileId == sessionController.user.value?.id;
 
   List<Map<String, dynamic>> _posts = [];
   bool _isSharingProfile = false;
@@ -49,26 +54,46 @@ class _ProfileScreenState extends State<ProfileScreen> {
   @override
   void initState() {
     super.initState();
-    _loadTargetUser().then((_) => _loadPosts());
+    _loadProfile();
   }
 
-  Future<void> _loadTargetUser() async {
+  Future<void> _loadProfile() async {
     final profileId = widget.profileId;
-    if (profileId == null) return;
+    try {
+      if (profileId != null) {
+        final response = await supabase
+            .from('profiles')
+            .select()
+            .eq('id', profileId)
+            .maybeSingle();
+        if (!mounted) return;
 
-    final currentUserId = sessionController.user.value?.id;
-    if (profileId == currentUserId) return;
+        if (response == null) {
+          await showModal(
+            context: context,
+            desc: '삭제된 프로필입니다',
+            cancelText: '닫기',
+          );
+          if (!mounted || ModalRoute.of(context)?.isCurrent != true) return;
 
-    final response = await supabase
-        .from('profiles')
-        .select()
-        .eq('id', profileId)
-        .maybeSingle();
+          final navigator = Navigator.of(context);
+          if (navigator.canPop()) {
+            navigator.pop();
+          } else {
+            GoRouter.maybeOf(context)?.go('/');
+          }
+          return;
+        }
 
-    if (response != null && mounted) {
-      setState(() {
-        _targetUser = ProfileModel.fromJson(response);
-      });
+        setState(() => _targetUser = ProfileModel.fromJson(response));
+      }
+      await _loadPosts();
+    } catch (error) {
+      debugPrint('프로필 화면 조회 에러: $error');
+      if (mounted) {
+        ScaffoldMessenger.of(context)
+            .showSnackBar(customSnackbar('프로필 정보를 불러오지 못했어요'));
+      }
     }
   }
 
@@ -165,6 +190,10 @@ class _ProfileScreenState extends State<ProfileScreen> {
 
   @override
   Widget build(BuildContext context) {
+    if (widget.profileId != null && _targetUser == null) {
+      return Scaffold(appBar: AppBar());
+    }
+
     return Scaffold(
         backgroundColor: Colors.black,
         body: Stack(children: [

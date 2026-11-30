@@ -74,6 +74,7 @@ class ExplorePosts extends StatelessWidget {
                     'assets/images/empty_post.png',
                     width: 138,
                   ),
+                  const SizedBox(height: 12),
                   Text(
                     '찾고 있는 게시글이 없어요',
                     style: TextStyle(
