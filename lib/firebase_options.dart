@@ -24,10 +24,7 @@ class DefaultFirebaseOptions {
     }
     switch (defaultTargetPlatform) {
       case TargetPlatform.android:
-        throw UnsupportedError(
-          'DefaultFirebaseOptions have not been configured for android - '
-          'you can reconfigure this by running the FlutterFire CLI again.',
-        );
+        return android;
       case TargetPlatform.iOS:
         return ios;
       case TargetPlatform.macOS:
@@ -51,6 +48,14 @@ class DefaultFirebaseOptions {
         );
     }
   }
+
+  static const FirebaseOptions android = FirebaseOptions(
+    apiKey: 'AIzaSyBRiqsfR48KOjPYwZx8QqyGZt3d9_EQ7Sc',
+    appId: '1:337968552397:android:d321598b58282997c50c84',
+    messagingSenderId: '337968552397',
+    projectId: 'jamlog-b8e50',
+    storageBucket: 'jamlog-b8e50.firebasestorage.app',
+  );
 
   static const FirebaseOptions ios = FirebaseOptions(
     apiKey: 'AIzaSyATP0MIdiIFsK4M9l-QFQXP07B8C3nSrS8',

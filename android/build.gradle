@@ -8,6 +8,12 @@ allprojects {
 rootProject.buildDir = "../build"
 subprojects {
     project.buildDir = "${rootProject.buildDir}/${project.name}"
+    plugins.withId("com.android.library") {
+        androidComponents.finalizeDsl { library ->
+            // 플러그인도 앱과 같은 Android SDK로 컴파일합니다.
+            library.compileSdk = rootProject.project(":app").android.compileSdk
+        }
+    }
 }
 subprojects {
     project.evaluationDependsOn(":app")

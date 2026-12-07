@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "337968552397",
+    "project_id": "jamlog-b8e50",
+    "storage_bucket": "jamlog-b8e50.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:337968552397:android:d321598b58282997c50c84",
+        "android_client_info": {
+          "package_name": "com.chunkybuddy.letsjam"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyBRiqsfR48KOjPYwZx8QqyGZt3d9_EQ7Sc"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
