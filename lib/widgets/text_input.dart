@@ -12,6 +12,7 @@ class TextInput extends StatelessWidget {
       this.validator,
       this.keyboardType,
       this.height,
+      this.minLines,
       this.maxLength,
       this.isRequired,
       this.controller,
@@ -30,6 +31,7 @@ class TextInput extends StatelessWidget {
   final String? Function(String?)? validator;
   final TextInputType? keyboardType;
   final double? height;
+  final int? minLines;
   final int? maxLength;
   final bool? isRequired;
   final TextEditingController? controller;
@@ -90,6 +92,7 @@ class TextInput extends StatelessWidget {
       keyboardType: keyboardType,
       style: const TextStyle(fontSize: 13),
       maxLines: keyboardType == TextInputType.multiline ? null : 1,
+      minLines: minLines,
       maxLength: maxLength,
       decoration: InputDecoration(
         counterText: '',

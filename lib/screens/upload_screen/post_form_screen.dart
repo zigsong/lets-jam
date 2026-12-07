@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:lets_jam/screens/upload_screen/hashtag_selector.dart';
@@ -62,6 +64,7 @@ class _PostFormScreenState extends State<PostFormScreen> {
   bool _sessionError = false;
   String? _regionErrorText;
   bool _hashtagError = false;
+  bool _isSubmitting = false;
 
   final _sessionKey = GlobalKey();
 
@@ -136,6 +139,8 @@ class _PostFormScreenState extends State<PostFormScreen> {
   }
 
   Future<void> _submit() async {
+    if (_isSubmitting) return;
+
     setState(() {
       _titleErrorText = null;
       _contactErrorText = null;
@@ -180,69 +185,84 @@ class _PostFormScreenState extends State<PostFormScreen> {
       return;
     }
 
+    FocusScope.of(context).unfocus();
+    setState(() => _isSubmitting = true);
+
+    final Object popResult;
     try {
-      final Object? popResult;
       if (widget.mode == PostFormMode.create) {
-        final newPostId = await _insertPost();
-        popResult = (
-          postId: newPostId,
-          userId: sessionController.user.value!.id,
-          postType: postType,
-        );
+        popResult = await _insertPost();
       } else {
         await _updatePost();
         popResult = true;
       }
-
-      if (!mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(
-        customSnackbar(widget.mode == PostFormMode.create
-            ? '게시글을 작성했습니다.'
-            : '게시글을 수정했습니다.'),
-      );
-      Navigator.pop(context, popResult);
     } catch (e) {
       debugPrint('저장 에러: $e');
+      if (!mounted) return;
+      setState(() => _isSubmitting = false);
       ScaffoldMessenger.of(context).showSnackBar(customSnackbar('저장 실패: $e'));
+      return;
     }
+
+    if (!mounted) return;
+    ScaffoldMessenger.of(context).showSnackBar(
+      customSnackbar(
+          widget.mode == PostFormMode.create ? '게시글을 작성했습니다.' : '게시글을 수정했습니다.'),
+    );
+    Navigator.pop(context, popResult);
   }
 
-  Future<String> _insertPost() async {
+  Map<String, dynamic> _postFields(String userId) => {
+        'user_id': userId,
+        'title': formData.title,
+        'sessions': formData.sessions.map((e) => e.name).toList(),
+        'regions': formData.regions.map((e) => e.displayName).toList(),
+        'contact': formData.contact,
+        'description': formData.description,
+        'tags': List.of(formData.tags),
+      };
+
+  Future<CreatedPostResult> _insertPost() async {
     final user = sessionController.user.value;
     final userId = user!.id;
+    final submittedPostType = postType;
+    final fields = _postFields(userId);
 
-    final imageUrls =
-        await uploadImages(formData.images, pathPrefix: 'post_uploads');
+    final imageUrls = await uploadImages(List.of(formData.images),
+        pathPrefix: 'post_uploads');
 
     final inserted = await supabase
         .from('posts')
         .insert({
-          'user_id': userId,
-          'title': formData.title,
-          'sessions': formData.sessions.map((e) => e.name).toList(),
-          'regions': formData.regions.map((e) => e.displayName).toList(),
-          'contact': formData.contact,
-          'description': formData.description,
-          'tags': formData.tags,
+          ...fields,
           'images': imageUrls,
-          'post_type': postType.name,
+          'post_type': submittedPostType.name,
         })
         .select('id')
         .single();
 
-    Analytics.writePost(postType.name);
+    unawaited(
+        Future<void>.sync(() => Analytics.writePost(submittedPostType.name))
+            .catchError((Object e) {
+      debugPrint('게시글 작성 이벤트 기록 에러: $e');
+    }));
 
-    return inserted['id'] as String;
+    return (
+      postId: inserted['id'] as String,
+      userId: userId,
+      postType: submittedPostType,
+    );
   }
 
   Future<void> _updatePost() async {
     final user = sessionController.user.value;
     final userId = user!.id;
+    final fields = _postFields(userId);
 
     final prevImages = widget.post!.images ?? [];
     final imageUrls = <String>[];
 
-    for (final img in formData.images) {
+    for (final img in List.of(formData.images)) {
       if (prevImages.contains(img)) {
         imageUrls.add(img);
       } else {
@@ -252,13 +272,7 @@ class _PostFormScreenState extends State<PostFormScreen> {
     }
 
     await supabase.from('posts').update({
-      'user_id': userId,
-      'title': formData.title,
-      'sessions': formData.sessions.map((e) => e.name).toList(),
-      'regions': formData.regions.map((e) => e.displayName).toList(),
-      'contact': formData.contact,
-      'description': formData.description,
-      'tags': formData.tags,
+      ...fields,
       'images': imageUrls,
     }).eq('id', widget.post!.id);
   }
@@ -268,7 +282,7 @@ class _PostFormScreenState extends State<PostFormScreen> {
     return PopScope(
       canPop: false,
       onPopInvoked: (didPop) {
-        if (didPop) return;
+        if (didPop || _isSubmitting) return;
         if (_isDirty) {
           _confirmLeave();
         } else {
@@ -459,7 +473,7 @@ class _PostFormScreenState extends State<PostFormScreen> {
                             formData.description = value;
                           },
                           keyboardType: TextInputType.multiline,
-                          height: 96,
+                          minLines: 3,
                         ),
                       ),
                       const SizedBox(
@@ -471,6 +485,7 @@ class _PostFormScreenState extends State<PostFormScreen> {
                             : '수정하기',
                         onPressed: _submit,
                         disabled: _isSubmitDisabled,
+                        isLoading: _isSubmitting,
                       ),
                       const SizedBox(
                         height: 20,
