@@ -447,10 +447,10 @@ class _ProfileUploadScreenState extends State<ProfileUploadScreen> {
                           height: 30,
                         ),
                         CustomForm(
-                          label: '장르',
-                          subTitle: '좋아하는 장르를 모두 선택해주세요',
+                          label: '좋아하는 장르',
+                          subTitle: '좋아하는 장르를 모두 선택해 주세요',
                           content: Wrap(
-                            spacing: 10,
+                            spacing: 8,
                             runSpacing: 10,
                             children: Genre.values.map((genre) {
                               final selected = formData.genres.contains(genre);
@@ -465,7 +465,7 @@ class _ProfileUploadScreenState extends State<ProfileUploadScreen> {
                                 child: AnimatedContainer(
                                   duration: const Duration(milliseconds: 150),
                                   padding: const EdgeInsets.symmetric(
-                                      horizontal: 18, vertical: 8),
+                                      horizontal: 10, vertical: 8),
                                   decoration: BoxDecoration(
                                     color: selected
                                         ? ColorSeed.boldOrangeStrong.color
@@ -476,18 +476,18 @@ class _ProfileUploadScreenState extends State<ProfileUploadScreen> {
                                           : ColorSeed.meticulousGrayLight.color,
                                       width: 1,
                                     ),
-                                    borderRadius: BorderRadius.circular(12),
+                                    borderRadius: BorderRadius.circular(8),
                                   ),
                                   child: Text(
                                     genreLabels[genre]!,
                                     style: TextStyle(
-                                      fontSize: 15,
-                                      fontWeight: selected
-                                          ? FontWeight.w700
-                                          : FontWeight.w500,
+                                      fontSize: 16,
+                                      height: 1,
+                                      fontWeight: FontWeight.w500,
                                       color: selected
                                           ? Colors.white
-                                          : ColorSeed.organizedBlackMedium.color,
+                                          : ColorSeed
+                                              .organizedBlackMedium.color,
                                     ),
                                   ),
                                 ),

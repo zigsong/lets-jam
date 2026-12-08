@@ -5,6 +5,7 @@ import 'package:flutter_svg/flutter_svg.dart';
 import 'package:get/get.dart';
 import 'package:go_router/go_router.dart';
 import 'package:lets_jam/controllers/session_controller.dart';
+import 'package:lets_jam/models/genre_enum.dart';
 import 'package:lets_jam/models/profile_model.dart';
 import 'package:lets_jam/models/session_enum.dart';
 import 'package:lets_jam/screens/default_navigation.dart';
@@ -193,6 +194,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
     if (widget.profileId != null && _targetUser == null) {
       return Scaffold(appBar: AppBar());
     }
+    final genres = profile?.genres ?? const <Genre>[];
 
     return Scaffold(
         backgroundColor: Colors.black,
@@ -492,6 +494,57 @@ class _ProfileScreenState extends State<ProfileScreen> {
                                         ),
                                       )))
                                   .toList()),
+                          if (genres.isNotEmpty) ...[
+                            const SizedBox(height: 16),
+                            const SizedBox(
+                              height: 32,
+                              child: Align(
+                                alignment: Alignment.bottomLeft,
+                                child: Text(
+                                  '좋아하는 장르',
+                                  style: TextStyle(
+                                    color: Colors.white,
+                                    fontWeight: FontWeight.w500,
+                                    fontSize: 13,
+                                    height: 18 / 13,
+                                  ),
+                                ),
+                              ),
+                            ),
+                            const SizedBox(height: 10),
+                            Wrap(
+                              spacing: 10,
+                              runSpacing: 10,
+                              children: [
+                                for (final genre in genres)
+                                  Container(
+                                    padding: const EdgeInsets.symmetric(
+                                      horizontal: 14,
+                                      vertical: 9,
+                                    ),
+                                    decoration: BoxDecoration(
+                                      color:
+                                          Colors.white.withValues(alpha: 0.1),
+                                      border: Border.all(
+                                        color:
+                                            ColorSeed.meticulousGrayLight.color,
+                                        width: 0.5,
+                                      ),
+                                      borderRadius: BorderRadius.circular(9),
+                                    ),
+                                    child: Text(
+                                      genreLabels[genre]!,
+                                      style: const TextStyle(
+                                        color: Colors.white,
+                                        fontSize: 15.5,
+                                        fontWeight: FontWeight.w500,
+                                        height: 0.8,
+                                      ),
+                                    ),
+                                  ),
+                              ],
+                            ),
+                          ],
                           const SizedBox(
                             height: 16,
                           ),
