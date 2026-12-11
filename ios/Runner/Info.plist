@@ -16,45 +16,45 @@
 	<string>6.0</string>
 	<key>CFBundleName</key>
 	<string>lets_jam</string>
-	<key>FirebaseScreenReportingEnabled</key>
-	<false/>
 	<key>CFBundlePackageType</key>
 	<string>APPL</string>
 	<key>CFBundleShortVersionString</key>
-	<string>1.1</string>
+	<string>1.1.1</string>
 	<key>CFBundleSignature</key>
 	<string>????</string>
-	<key>CFBundleVersion</key>
-	<string>32</string>
 	<key>CFBundleURLTypes</key>
 	<array>
-	<dict>
-		<key>CFBundleTypeRole</key>
-		<string>Editor</string>
-		<key>CFBundleURLSchemes</key>
-		<array>
-		<string>kakao07908513bd5808b02c78658fe51365bc</string>
-		</array>
-	</dict>
-	<dict>
-		<key>CFBundleTypeRole</key>
-		<string>Editor</string>
-		<key>CFBundleURLSchemes</key>
-		<array>
-		<string>io.supabase.letsjam</string>
-		</array>
-	</dict>
-	<dict>
-		<key>CFBundleTypeRole</key>
-		<string>Editor</string>
-		<key>CFBundleURLName</key>
-		<string>com.chunkybuddy.letsjam</string>
-		<key>CFBundleURLSchemes</key>
-		<array>
-		<string>letsjam</string>
-		</array>
-	</dict>
+		<dict>
+			<key>CFBundleTypeRole</key>
+			<string>Editor</string>
+			<key>CFBundleURLSchemes</key>
+			<array>
+				<string>kakao07908513bd5808b02c78658fe51365bc</string>
+			</array>
+		</dict>
+		<dict>
+			<key>CFBundleTypeRole</key>
+			<string>Editor</string>
+			<key>CFBundleURLSchemes</key>
+			<array>
+				<string>io.supabase.letsjam</string>
+			</array>
+		</dict>
+		<dict>
+			<key>CFBundleTypeRole</key>
+			<string>Editor</string>
+			<key>CFBundleURLName</key>
+			<string>com.chunkybuddy.letsjam</string>
+			<key>CFBundleURLSchemes</key>
+			<array>
+				<string>letsjam</string>
+			</array>
+		</dict>
 	</array>
+	<key>CFBundleVersion</key>
+	<string>35</string>
+	<key>FirebaseScreenReportingEnabled</key>
+	<false/>
 	<key>LSApplicationQueriesSchemes</key>
 	<array>
 		<string>kakaokompassauth</string>
@@ -62,8 +62,20 @@
 	</array>
 	<key>LSRequiresIPhoneOS</key>
 	<true/>
+	<key>NSBonjourServices</key>
+	<array>
+		<string>_dartobservatory._tcp</string>
+	</array>
+	<key>NSLocalNetworkUsageDescription</key>
+	<string>앱에서 로컬 네트워크를 사용합니다.</string>
+	<key>NSPhotoLibraryUsageDescription</key>
+	<string>프로필 사진, 배경 이미지, 밴드 모집 게시글 사진을 선택하고 업로드하기 위해 사진 라이브러리에 접근합니다. 선택한 사진은 JAM 서비스 내 프로필 및 게시글 표시에만 사용됩니다.</string>
 	<key>UIApplicationSupportsIndirectInputEvents</key>
 	<true/>
+	<key>UIBackgroundModes</key>
+	<array>
+		<string>remote-notification</string>
+	</array>
 	<key>UILaunchStoryboardName</key>
 	<string>LaunchScreen</string>
 	<key>UIMainStoryboardFile</key>
@@ -80,18 +92,6 @@
 		<string>UIInterfaceOrientationPortraitUpsideDown</string>
 		<string>UIInterfaceOrientationLandscapeLeft</string>
 		<string>UIInterfaceOrientationLandscapeRight</string>
-	</array>
-	<key>NSLocalNetworkUsageDescription</key>
-    <string>앱에서 로컬 네트워크를 사용합니다.</string>
-	<key>NSBonjourServices</key>
-    <array>
-		<string>_dartobservatory._tcp</string>
-	</array>
-	<key>NSPhotoLibraryUsageDescription</key>
-	<string>프로필 사진, 배경 이미지, 밴드 모집 게시글 사진을 선택하고 업로드하기 위해 사진 라이브러리에 접근합니다. 선택한 사진은 JAM 서비스 내 프로필 및 게시글 표시에만 사용됩니다.</string>
-	<key>UIBackgroundModes</key>
-	<array>
-		<string>remote-notification</string>
 	</array>
 </dict>
 </plist>
