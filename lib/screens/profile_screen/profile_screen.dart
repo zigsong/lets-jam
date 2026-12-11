@@ -6,15 +6,17 @@ import 'package:get/get.dart';
 import 'package:go_router/go_router.dart';
 import 'package:lets_jam/controllers/session_controller.dart';
 import 'package:lets_jam/models/genre_enum.dart';
+import 'package:lets_jam/models/post_model.dart';
 import 'package:lets_jam/models/profile_model.dart';
 import 'package:lets_jam/models/session_enum.dart';
 import 'package:lets_jam/screens/default_navigation.dart';
 import 'package:lets_jam/screens/profile_screen/gradient_screen.dart';
-import 'package:lets_jam/screens/post_detail_screen/post_detail_screen.dart';
+import 'package:lets_jam/screens/profile_screen/profile_posts_screen.dart';
 import 'package:lets_jam/screens/profile_screen/profile_upload_screen.dart';
 import 'package:lets_jam/utils/analytics.dart';
 import 'package:lets_jam/utils/color_seed_enum.dart';
 import 'package:lets_jam/utils/custom_snackbar.dart';
+import 'package:lets_jam/utils/navigation.dart';
 import 'package:lets_jam/widgets/modal.dart';
 import 'package:lets_jam/widgets/profile_avatar.dart';
 import 'package:lets_jam/widgets/session_selector.dart';
@@ -49,7 +51,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
       widget.profileId == null ||
       widget.profileId == sessionController.user.value?.id;
 
-  List<Map<String, dynamic>> _posts = [];
+  List<PostModel> _posts = [];
   bool _isSharingProfile = false;
 
   @override
@@ -101,16 +103,20 @@ class _ProfileScreenState extends State<ProfileScreen> {
   Future<void> _loadPosts() async {
     final userId = profile?.id;
     if (userId == null) return;
+    await _loadPostsFor(userId);
+  }
+
+  Future<List<PostModel>> _loadPostsFor(String userId) async {
     final response = await supabase
         .from('posts')
-        .select('id, post_type, title')
+        .select('*, comment_count:comments!left(id)')
         .eq('user_id', userId)
         .order('created_at', ascending: false);
-    if (mounted) {
-      setState(() {
-        _posts = List<Map<String, dynamic>>.from(response);
-      });
+    final posts = response.map(PostModel.fromJson).toList();
+    if (mounted && profile?.id == userId) {
+      setState(() => _posts = posts);
     }
+    return posts;
   }
 
   Future<void> _shareProfile() async {
@@ -545,106 +551,23 @@ class _ProfileScreenState extends State<ProfileScreen> {
                               ],
                             ),
                           ],
-                          const SizedBox(
-                            height: 16,
-                          ),
-                          SizedBox(
-                            height: 32,
-                            child: Align(
-                              alignment: Alignment.bottomLeft,
-                              child: Text(
-                                '작성한 글 (${_posts.length})',
-                                style: const TextStyle(
-                                  color: Colors.white,
-                                  fontWeight: FontWeight.w500,
+                          SizedBox(height: genres.isEmpty ? 16 : 24),
+                          _ProfileListRow(
+                            title: '작성한 글 (${_posts.length})',
+                            leading: const Icon(Icons.article_outlined,
+                                color: Colors.white, size: 18),
+                            onTap: () {
+                              final userId = profile?.id;
+                              if (userId == null) return;
+                              pushScreen<void>(
+                                context,
+                                ProfilePostsScreen(
+                                  initialPosts: _posts,
+                                  loadPosts: () => _loadPostsFor(userId),
                                 ),
-                              ),
-                            ),
+                              );
+                            },
                           ),
-                          const SizedBox(height: 10),
-                          if (_posts.isEmpty)
-                            const Text(
-                              '아직 작성한 글이 없어요',
-                              style: TextStyle(
-                                color: Colors.white54,
-                                fontSize: 14,
-                              ),
-                            ),
-                          ..._posts.asMap().entries.map((entry) {
-                            final i = entry.key;
-                            final post = entry.value;
-                            final isband = post['post_type'] == 'findBand';
-                            return Column(
-                              children: [
-                                GestureDetector(
-                                  onTap: () async {
-                                    await Navigator.push(
-                                      context,
-                                      MaterialPageRoute(
-                                        builder: (_) => PostDetailScreen(
-                                          postId: post['id'],
-                                          userId: profile!.id,
-                                        ),
-                                      ),
-                                    );
-                                    if (mounted) _loadPosts();
-                                  },
-                                  child: Container(
-                                    width: double.infinity,
-                                    height: 48,
-                                    padding: const EdgeInsets.only(
-                                        left: 10, right: 16),
-                                    decoration: BoxDecoration(
-                                      border: Border.all(
-                                          color: Colors.white, width: 0.5),
-                                      borderRadius: BorderRadius.circular(8),
-                                    ),
-                                    child: Row(
-                                      crossAxisAlignment:
-                                          CrossAxisAlignment.center,
-                                      children: [
-                                        Container(
-                                          padding: const EdgeInsets.symmetric(
-                                              horizontal: 13.5, vertical: 4),
-                                          decoration: BoxDecoration(
-                                            color: Colors.white,
-                                            borderRadius:
-                                                BorderRadius.circular(20),
-                                          ),
-                                          child: Text(
-                                            isband ? '밴드' : '멤버',
-                                            style: TextStyle(
-                                                color: ColorSeed
-                                                    .organizedBlackMedium.color,
-                                                fontSize: 13,
-                                                fontWeight: FontWeight.w500,
-                                                height: 1),
-                                          ),
-                                        ),
-                                        const SizedBox(width: 12),
-                                        Expanded(
-                                          child: Text(
-                                            post['title'] ?? '',
-                                            style: const TextStyle(
-                                                color: Colors.white,
-                                                fontSize: 15,
-                                                fontWeight: FontWeight.w500),
-                                            overflow: TextOverflow.ellipsis,
-                                            maxLines: 1,
-                                          ),
-                                        ),
-                                        const SizedBox(width: 24),
-                                        const Icon(Icons.arrow_forward_ios,
-                                            color: Colors.white, size: 12),
-                                      ],
-                                    ),
-                                  ),
-                                ),
-                                if (i < _posts.length - 1)
-                                  const SizedBox(height: 16),
-                              ],
-                            );
-                          }),
                           const SizedBox(height: 64),
                         ],
                       ),
@@ -663,5 +586,54 @@ class _ProfileScreenState extends State<ProfileScreen> {
             ),
           ),
         ]));
+  }
+}
+
+class _ProfileListRow extends StatelessWidget {
+  const _ProfileListRow({
+    required this.title,
+    required this.leading,
+    required this.onTap,
+  });
+
+  final String title;
+  final Widget leading;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    return GestureDetector(
+      behavior: HitTestBehavior.opaque,
+      onTap: onTap,
+      child: Container(
+        width: double.infinity,
+        height: 48,
+        padding: const EdgeInsets.only(left: 10, right: 16),
+        decoration: BoxDecoration(
+          border: Border.all(color: Colors.white, width: 0.5),
+          borderRadius: BorderRadius.circular(8),
+        ),
+        child: Row(
+          children: [
+            leading,
+            const SizedBox(width: 12),
+            Expanded(
+              child: Text(
+                title,
+                style: const TextStyle(
+                  color: Colors.white,
+                  fontSize: 15,
+                  fontWeight: FontWeight.w500,
+                ),
+                overflow: TextOverflow.ellipsis,
+                maxLines: 1,
+              ),
+            ),
+            const SizedBox(width: 24),
+            const Icon(Icons.arrow_forward_ios, color: Colors.white, size: 12),
+          ],
+        ),
+      ),
+    );
   }
 }
