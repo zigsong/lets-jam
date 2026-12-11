@@ -1,5 +1,5 @@
 import 'package:firebase_messaging/firebase_messaging.dart';
-import 'package:flutter/material.dart';
+import 'package:flutter/foundation.dart';
 import 'package:get/get.dart';
 import 'package:lets_jam/controllers/session_controller.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
@@ -53,20 +53,24 @@ class PushNotificationController extends GetxController {
   /// 현재 FCM 토큰을 발급받아 저장한다.
   Future<void> registerToken() async {
     try {
-      // APNs 토큰 먼저 확인 (시뮬레이터/미설정 시 null)
-      final apnsToken = await _messaging.getAPNSToken();
-      debugPrint('APNs 토큰: ${apnsToken ?? "null (시뮬레이터면 정상)"}');
-
-      final token = await _messaging.getToken();
-      debugPrint('FCM 토큰: ${token ?? "null"}');
+      final token = await _getToken();
 
       if (token != null) {
         await _saveToken(token);
-        debugPrint('FCM 토큰 저장 시도 완료 (user: ${supabase.auth.currentUser?.id})');
       }
     } catch (e) {
       debugPrint('FCM 토큰 등록 에러: $e');
     }
+  }
+
+  Future<String?> _getToken() async {
+    // iOS는 APNs 토큰이 발급된 뒤에만 FCM 토큰을 조회할 수 있다.
+    if (!kIsWeb &&
+        defaultTargetPlatform == TargetPlatform.iOS &&
+        await _messaging.getAPNSToken() == null) {
+      return null;
+    }
+    return _messaging.getToken();
   }
 
   Future<void> _saveToken(String token) async {
@@ -91,7 +95,7 @@ class PushNotificationController extends GetxController {
   /// 로그아웃 직전에 호출한다. (auth.signOut 이후에는 RLS로 삭제가 막힌다)
   Future<void> removeToken() async {
     try {
-      final token = await _messaging.getToken();
+      final token = await _getToken();
       if (token == null) return;
       await supabase.from('user_devices').delete().eq('fcm_token', token);
     } catch (e) {
