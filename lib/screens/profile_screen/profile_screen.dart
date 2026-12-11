@@ -10,6 +10,7 @@ import 'package:lets_jam/models/post_model.dart';
 import 'package:lets_jam/models/profile_model.dart';
 import 'package:lets_jam/models/session_enum.dart';
 import 'package:lets_jam/screens/default_navigation.dart';
+import 'package:lets_jam/screens/liked_screen/liked_screen.dart';
 import 'package:lets_jam/screens/profile_screen/gradient_screen.dart';
 import 'package:lets_jam/screens/profile_screen/profile_posts_screen.dart';
 import 'package:lets_jam/screens/profile_screen/profile_upload_screen.dart';
@@ -568,6 +569,27 @@ class _ProfileScreenState extends State<ProfileScreen> {
                               );
                             },
                           ),
+                          if (isMyProfile)
+                            Obx(() {
+                              if (!sessionController.isConcertTabEnabled) {
+                                return const SizedBox.shrink();
+                              }
+                              return Padding(
+                                padding: const EdgeInsets.only(top: 16),
+                                child: _ProfileListRow(
+                                  title: '내가 찜한 글',
+                                  leading: const Icon(Icons.favorite_border,
+                                      color: Colors.white, size: 18),
+                                  onTap: () => pushScreen(
+                                    context,
+                                    const LikedScreen(
+                                      showBackButton: true,
+                                      showConcertTab: true,
+                                    ),
+                                  ),
+                                ),
+                              );
+                            }),
                           const SizedBox(height: 64),
                         ],
                       ),

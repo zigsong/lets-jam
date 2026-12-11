@@ -1,9 +1,14 @@
 import 'dart:math';
 
 import 'package:flutter/material.dart';
+import 'package:get/get.dart';
+import 'package:lets_jam/controllers/session_controller.dart';
 import 'package:lets_jam/screens/profile_screen/profile_screen.dart';
 import 'package:lets_jam/screens/explore_screen/explore_screen.dart';
 import 'package:lets_jam/screens/liked_screen/liked_screen.dart';
+import 'package:lets_jam/screens/concert_screen/concert_compose_screen.dart';
+import 'package:lets_jam/screens/concert_screen/concert_demo_posts.dart';
+import 'package:lets_jam/screens/concert_screen/concert_screen.dart';
 import 'package:lets_jam/screens/studio_screen/studio_screen.dart';
 import 'package:lets_jam/models/post_model.dart';
 import 'package:lets_jam/screens/post_detail_screen/post_detail_screen.dart';
@@ -12,6 +17,7 @@ import 'package:lets_jam/screens/upload_screen/upload_post_screen.dart';
 import 'package:lets_jam/utils/analytics.dart';
 import 'package:lets_jam/utils/auth_guard.dart';
 import 'package:lets_jam/utils/color_seed_enum.dart';
+import 'package:lets_jam/utils/navigation.dart';
 import 'package:lets_jam/widgets/bottom_app_bar_item.dart';
 
 class DefaultNavigation extends StatefulWidget {
@@ -23,19 +29,25 @@ class DefaultNavigation extends StatefulWidget {
 }
 
 class _DefaultNavigationState extends State<DefaultNavigation> {
+  final _sessionController = Get.find<SessionController>();
   int _selectedIndex = 0;
   final bool _isBottomSheetOpen = false;
   PostTypeEnum _writePostType = PostTypeEnum.findBand;
   void Function(PostTypeEnum)? _switchExploreTab;
 
   late final List<Widget> _widgetOptions;
+  ConcertPostType _concertPostType = ConcertPostType.promotion;
 
   @override
   void initState() {
     super.initState();
 
     _selectedIndex = widget.fromIndex ?? 0;
-    const tabNames = ['Home', 'Studio', 'Liked'];
+    final tabNames = [
+      'Home',
+      'Studio',
+      _sessionController.isConcertTabEnabled ? 'Concert' : 'Liked',
+    ];
     Analytics.logScreen(
       _selectedIndex < tabNames.length ? tabNames[_selectedIndex] : 'Home',
     );
@@ -67,8 +79,8 @@ class _DefaultNavigationState extends State<DefaultNavigation> {
     });
   }
 
-  void _onLikeButtonTapped() {
-    Analytics.logScreen('Liked');
+  void _onSecondTabTapped(bool showConcert) {
+    Analytics.logScreen(showConcert ? 'Concert' : 'Liked');
     setState(() {
       _selectedIndex = 2;
     });
@@ -85,6 +97,22 @@ class _DefaultNavigationState extends State<DefaultNavigation> {
     });
   }
 
+  Future<void> _writeConcertPost() async {
+    final profileId = _sessionController.user.value?.id;
+    if (profileId == null) return;
+    final post = await pushScreen<ConcertPost>(
+      context,
+      const ConcertComposeScreen(),
+    );
+    if (!mounted ||
+        post == null ||
+        _sessionController.user.value?.id != profileId) {
+      return;
+    }
+    setState(() => _concertPostType = post.type);
+    _sessionController.addConcertPost(post);
+  }
+
   @override
   void dispose() {
     super.dispose();
@@ -92,10 +120,25 @@ class _DefaultNavigationState extends State<DefaultNavigation> {
 
   @override
   Widget build(BuildContext context) {
+    return Obx(() => _buildNavigation(_sessionController.isConcertTabEnabled));
+  }
+
+  Widget _buildNavigation(bool showConcert) {
+    final concertPosts = [
+      ..._sessionController.concertPosts,
+      ...concertDemoPosts,
+    ];
     return Scaffold(
         body: Stack(children: [
           Positioned.fill(
-              child: Center(child: _widgetOptions.elementAt(_selectedIndex))),
+              child: Center(
+            child: showConcert && _selectedIndex == 2
+                ? ConcertScreen(
+                    posts: concertPosts,
+                    initialType: _concertPostType,
+                  )
+                : _widgetOptions.elementAt(_selectedIndex),
+          )),
         ]),
         bottomNavigationBar: Stack(
           alignment: Alignment.center,
@@ -105,7 +148,7 @@ class _DefaultNavigationState extends State<DefaultNavigation> {
               decoration: BoxDecoration(
                 boxShadow: [
                   BoxShadow(
-                    color: Colors.black.withOpacity(0.08),
+                    color: Colors.black.withValues(alpha: 0.08),
                     blurRadius: 12,
                     offset: const Offset(0, -2),
                   ),
@@ -130,12 +173,18 @@ class _DefaultNavigationState extends State<DefaultNavigation> {
                         onPressed: _onHomeButtonTapped),
                     BottomAppBarItem(
                         isActive: _selectedIndex == 2,
-                        defaultIcon: Image.asset(
-                            'assets/icons/bottom_nav/like_default.png'),
-                        activeIcon: Image.asset(
-                            'assets/icons/bottom_nav/like_active.png'),
-                        label: '찜',
-                        onPressed: _onLikeButtonTapped),
+                        defaultIcon: showConcert
+                            ? Icon(Icons.music_note,
+                                color: ColorSeed.meticulousGrayMedium.color)
+                            : Image.asset(
+                                'assets/icons/bottom_nav/like_default.png'),
+                        activeIcon: showConcert
+                            ? Icon(Icons.music_note,
+                                color: ColorSeed.boldOrangeMedium.color)
+                            : Image.asset(
+                                'assets/icons/bottom_nav/like_active.png'),
+                        label: showConcert ? '공연' : '찜',
+                        onPressed: () => _onSecondTabTapped(showConcert)),
                     BottomAppBarItem(
                         isActive: _selectedIndex == 1,
                         defaultIcon: Image.asset(
@@ -182,6 +231,10 @@ class _DefaultNavigationState extends State<DefaultNavigation> {
                       behavior: HitTestBehavior.translucent, // 빈
                       onTap: () {
                         requireAuthAndProfile(context, onAuthorized: () {
+                          if (showConcert && _selectedIndex == 2) {
+                            _writeConcertPost();
+                            return;
+                          }
                           Navigator.of(context)
                               .push(
                             MaterialPageRoute(

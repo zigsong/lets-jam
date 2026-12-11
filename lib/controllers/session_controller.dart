@@ -7,6 +7,7 @@ import 'package:crypto/crypto.dart';
 import 'package:flutter/services.dart';
 import 'package:get/get.dart';
 import 'package:lets_jam/controllers/push_notification_controller.dart';
+import 'package:lets_jam/models/concert_post.dart';
 import 'package:lets_jam/models/profile_model.dart';
 import 'package:lets_jam/screens/terms_agreement_screen.dart';
 import 'package:lets_jam/utils/analytics.dart';
@@ -29,6 +30,41 @@ class SessionController extends GetxController {
   /// 프로토타입/미배포 기능 접근 권한 (dev_testers allowlist 기반).
   /// 프로필과 분리된 테이블이라 프로필 삭제/재생성과 무관하게 유지된다.
   var isDev = false.obs;
+  final _concertTabEnabled = false.obs;
+  final _concertPostsByProfile = <String, List<ConcertPost>>{}.obs;
+  final _likedConcertPostsByProfile = <String, List<ConcertPost>>{}.obs;
+
+  List<ConcertPost> get concertPosts =>
+      _concertPostsByProfile[user.value?.id] ?? const <ConcertPost>[];
+
+  void addConcertPost(ConcertPost post) {
+    final profileId = user.value?.id;
+    if (profileId == null || !isConcertTabEnabled) return;
+    _concertPostsByProfile[profileId] =
+        List.unmodifiable([post, ...concertPosts]);
+  }
+
+  List<ConcertPost> get likedConcertPosts =>
+      _likedConcertPostsByProfile[user.value?.id] ?? const <ConcertPost>[];
+
+  void toggleConcertLike(ConcertPost post) {
+    final profileId = user.value?.id;
+    if (profileId == null || !isConcertTabEnabled) return;
+
+    final liked = likedConcertPosts;
+    _likedConcertPostsByProfile[profileId] = List.unmodifiable(
+      liked.contains(post)
+          ? liked.where((item) => item != post)
+          : [post, ...liked],
+    );
+  }
+
+  bool get isConcertTabEnabled =>
+      isDev.value && hasProfile.value && _concertTabEnabled.value;
+
+  void setConcertTabEnabled(bool enabled) {
+    _concertTabEnabled.value = isDev.value && hasProfile.value && enabled;
+  }
 
   /// dev_testers allowlist에 auth 유저 id가 있는지 조회해 [isDev]를 갱신한다.
   Future<void> _loadDevTesterFlag(String userId) async {
@@ -207,6 +243,9 @@ class SessionController extends GetxController {
       isLoggedIn.value = false;
       hasProfile.value = false;
       isDev.value = false;
+      _concertTabEnabled.value = false;
+      _concertPostsByProfile.clear();
+      _likedConcertPostsByProfile.clear();
 
       /** TODO: 로컬 저장 */
       // final prefs = await SharedPreferences.getInstance();
@@ -248,6 +287,10 @@ class SessionController extends GetxController {
     user.value = null;
     isLoggedIn.value = false;
     hasProfile.value = false;
+    isDev.value = false;
+    _concertTabEnabled.value = false;
+    _concertPostsByProfile.clear();
+    _likedConcertPostsByProfile.clear();
   }
 
   Future<List<String>> _fetchPostImagePaths(String userId) async {

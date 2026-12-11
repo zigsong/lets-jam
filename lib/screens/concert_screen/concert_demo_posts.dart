@@ -1,0 +1,52 @@
+import 'package:lets_jam/models/concert_post.dart';
+
+final concertDemoPosts = List<ConcertPost>.unmodifiable([
+  ConcertPost(
+    type: ConcertPostType.promotion,
+    title: '열대야',
+    description: '여름밤을 함께한 다섯 팀의 합동 공연 포스터입니다.',
+    location: '펄스라이브홀',
+    contact: '지난 공연 · 예매 종료',
+    date: DateTime(2026, 6, 27, 17),
+    posterAsset: 'assets/images/concert_demo_tropical_night.png',
+    isExample: true,
+  ),
+  ConcertPost(
+    type: ConcertPostType.promotion,
+    title: '온도차 단독 공연 — 겨울의 소음',
+    description: '한 해를 닫는 인디 록 공연입니다. 새로 만든 두 곡도 처음 들려드려요.',
+    location: '서울 마포구 · 지하 라이브룸',
+    contact: '예매 안내 예시',
+    date: DateTime(2026, 12, 19, 19, 30),
+    posterAsset: 'assets/images/concert_demo_live.png',
+    isExample: true,
+  ),
+  ConcertPost(
+    type: ConcertPostType.promotion,
+    title: '일요일의 기타와 목소리',
+    description: '어쿠스틱 듀오 세 팀이 번갈아 무대에 오르는 작은 공연입니다.',
+    location: '서울 성동구 · 작은 무대',
+    contact: '공연 문의 예시',
+    date: DateTime(2026, 12, 27, 16),
+    isExample: true,
+  ),
+  ConcertPost(
+    type: ConcertPostType.recruitment,
+    title: '홍대 합동 공연에 함께할 드러머를 구해요',
+    description: '인디 록 세 곡을 준비 중이에요. 공연 전 주말 합주 두 번이 가능합니다.',
+    location: '서울 마포구',
+    contact: '지원 문의 예시',
+    role: '드럼',
+    date: DateTime(2027, 1, 16),
+    isExample: true,
+  ),
+  const ConcertPost(
+    type: ConcertPostType.recruitment,
+    title: '재즈·소울 공연 키보드, 베이스 모집',
+    description: '스탠더드와 소울 커버를 준비해요. 합주 일정과 공연 날짜는 모여서 정합니다.',
+    location: '서울 영등포구',
+    contact: '지원 문의 예시',
+    role: '키보드 · 베이스',
+    isExample: true,
+  ),
+]);

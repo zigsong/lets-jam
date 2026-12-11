@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:lets_jam/controllers/notification_controller.dart';
+import 'package:lets_jam/controllers/session_controller.dart';
 import 'package:lets_jam/utils/color_seed_enum.dart';
 
 /// [개발자 전용] isDev 유저만 볼 수 있는 미배포 기능을
@@ -11,6 +12,7 @@ class DeveloperTestScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final notificationController = Get.find<NotificationController>();
+    final sessionController = Get.find<SessionController>();
 
     return Scaffold(
       appBar: AppBar(
@@ -56,6 +58,19 @@ class DeveloperTestScreen extends StatelessWidget {
               activeThumbColor: ColorSeed.boldOrangeMedium.color,
               value: notificationController.enabled.value,
               onChanged: notificationController.setEnabled,
+            ),
+          ),
+          Obx(
+            () => SwitchListTile(
+              title: const Text(
+                '공연 탭 on',
+                style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600),
+              ),
+              activeThumbColor: ColorSeed.boldOrangeMedium.color,
+              value: sessionController.isConcertTabEnabled,
+              onChanged: sessionController.hasProfile.value
+                  ? sessionController.setConcertTabEnabled
+                  : null,
             ),
           ),
         ],
