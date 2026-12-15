@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:carousel_slider/carousel_slider.dart';
 import 'package:lets_jam/utils/image_utils.dart';
 import 'package:lets_jam/widgets/full_image_slider.dart';
+import 'package:lets_jam/utils/app_dialog.dart';
 
 class ImageSlider extends StatefulWidget {
   const ImageSlider({super.key, this.height, this.images});
@@ -22,7 +23,7 @@ class _ImageSliderState extends State<ImageSlider> {
 
   void showFullImageSliderModal(
       BuildContext context, List<String> images, int index) {
-    showGeneralDialog(
+    showAppGeneralDialog(
       context: context,
       barrierDismissible: true,
       barrierLabel: '이미지 보기',
@@ -85,7 +86,7 @@ class _ImageSliderState extends State<ImageSlider> {
           showFullImageSliderModal(context, widget.images!, 1);
         },
         child: CachedNetworkImage(
-                    fadeInDuration: Duration.zero,
+          fadeInDuration: Duration.zero,
           imageUrl:
               supabaseImageUrl(widget.images![0], width: 800, quality: 85),
           width: MediaQuery.of(context).size.width,

@@ -6,6 +6,7 @@ import 'package:lets_jam/screens/upload_screen/hashtag_selector.dart';
 import 'package:lets_jam/screens/upload_screen/region_selector.dart';
 import 'package:lets_jam/screens/upload_screen/upload_type_toggler.dart';
 import 'package:lets_jam/utils/analytics.dart';
+import 'package:lets_jam/utils/app_dialog.dart';
 import 'package:lets_jam/utils/color_seed_enum.dart';
 import 'package:lets_jam/utils/custom_snackbar.dart';
 import 'package:lets_jam/utils/image_upload.dart';
@@ -112,7 +113,7 @@ class _PostFormScreenState extends State<PostFormScreen> {
   /// '나가기'면 화면을 닫고, '계속 작성하기'면 알럿만 닫는다.
   void _confirmLeave() {
     FocusScope.of(context).unfocus();
-    showDialog(
+    showAppDialog(
       context: context,
       builder: (dialogContext) => ConfirmDialog(
         title: '작성 중인 글이 있어요',

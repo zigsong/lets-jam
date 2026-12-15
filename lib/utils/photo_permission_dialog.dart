@@ -1,8 +1,9 @@
 import 'package:flutter/cupertino.dart';
 import 'package:url_launcher/url_launcher.dart';
+import 'package:lets_jam/utils/app_dialog.dart';
 
 void showPhotoPermissionDialog(BuildContext context) {
-  showCupertinoDialog(
+  showAppCupertinoDialog(
     context: context,
     builder: (ctx) => CupertinoTheme(
       data: const CupertinoThemeData(

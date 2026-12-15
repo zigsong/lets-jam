@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:lets_jam/utils/color_seed_enum.dart';
+import 'package:lets_jam/utils/app_dialog.dart';
 
 class Modal extends StatefulWidget {
   const Modal(
@@ -74,9 +75,10 @@ class _ModalState extends State<Modal> {
               Center(child: widget.desc),
             const SizedBox(height: 24),
             Padding(
-              padding: (widget.confirmText == null) != (widget.cancelText == null)
-                  ? const EdgeInsets.symmetric(horizontal: 56)
-                  : EdgeInsets.zero,
+              padding:
+                  (widget.confirmText == null) != (widget.cancelText == null)
+                      ? const EdgeInsets.symmetric(horizontal: 56)
+                      : EdgeInsets.zero,
               child: Flex(
                 direction: Axis.horizontal,
                 children: [
@@ -98,9 +100,11 @@ class _ModalState extends State<Modal> {
                             fontWeight: FontWeight.w500,
                             inherit: false),
                       ),
-                      onPressed: _isLoading ? null : () {
-                        widget.onCancel?.call();
-                      },
+                      onPressed: _isLoading
+                          ? null
+                          : () {
+                              widget.onCancel?.call();
+                            },
                       child: Text(widget.cancelText ?? '취소'),
                     ),
                   ),
@@ -156,11 +160,11 @@ Future<void> showModal({
   Future<void> Function()? asyncOnConfirm,
   VoidCallback? onCancel,
 }) {
-  return showGeneralDialog<void>(
+  return showAppGeneralDialog<void>(
     context: context,
     barrierDismissible: true,
     barrierLabel: "다이얼로그 닫기",
-    barrierColor: ColorSeed.organizedBlackMedium.color.withOpacity(0.7),
+    barrierColor: ColorSeed.organizedBlackMedium.color.withValues(alpha: 0.7),
     transitionDuration: const Duration(milliseconds: 300),
     pageBuilder: (modalContext, __, ___) {
       return Center(
@@ -178,7 +182,10 @@ Future<void> showModal({
           asyncOnConfirm: asyncOnConfirm != null
               ? () async {
                   await asyncOnConfirm();
-                  if (modalContext.mounted) Navigator.of(modalContext).pop();
+                  if (modalContext.mounted &&
+                      ModalRoute.of(modalContext)?.isCurrent == true) {
+                    Navigator.of(modalContext).pop();
+                  }
                 }
               : null,
           onCancel: () {

@@ -7,6 +7,7 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 import 'package:lets_jam/controllers/session_controller.dart';
 import 'package:lets_jam/models/session_enum.dart';
 import 'package:lets_jam/utils/analytics.dart';
+import 'package:lets_jam/utils/app_dialog.dart';
 import 'package:lets_jam/utils/custom_snackbar.dart';
 import 'package:lets_jam/screens/onboarding_screen/steps/completion_overlay.dart';
 import 'package:lets_jam/screens/onboarding_screen/steps/genre_step.dart';
@@ -182,9 +183,8 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
   void _confirmSkip() {
     if (_isSaving) return;
     _dismissKeyboard();
-    showDialog(
+    showAppDialog(
       context: context,
-      useRootNavigator: false,
       builder: (dialogContext) => ConfirmDialog(
         title: '작성 중인 내용이 있어요',
         message: '지금까지 작성한 내용은 저장되지 않아요',
@@ -235,20 +235,16 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
     }
 
     if (!mounted) return;
-    await showGeneralDialog<void>(
+    await showAppGeneralDialog<void>(
       context: context,
-      useRootNavigator: false,
       barrierColor: Colors.transparent,
       transitionDuration: Duration.zero,
-      pageBuilder: (dialogContext, _, __) => PopScope(
-        canPop: false,
-        child: Stack(
-          children: [
-            CompletionOverlay(
-              onDismiss: () => Navigator.of(dialogContext).pop(),
-            ),
-          ],
-        ),
+      pageBuilder: (dialogContext, _, __) => Stack(
+        children: [
+          CompletionOverlay(
+            onDismiss: () => Navigator.of(dialogContext).pop(),
+          ),
+        ],
       ),
     );
     if (mounted) _goHome();
