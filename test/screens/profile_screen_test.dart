@@ -24,7 +24,7 @@ void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
   Future<void> initializeSupabase(WidgetTester tester, List<Uri> requests,
-      {String posts = '[]'}) async {
+      {String posts = '[]', String notifications = '[]'}) async {
     SharedPreferences.setMockInitialValues({});
     await tester.runAsync(() async {
       await Supabase.initialize(
@@ -32,7 +32,11 @@ void main() {
         anonKey: 'test-key',
         httpClient: MockClient((request) async {
           requests.add(request.url);
-          final body = request.url.path.endsWith('/posts') ? posts : '[]';
+          final body = switch (request.url.pathSegments.last) {
+            'posts' => posts,
+            'notifications' => notifications,
+            _ => '[]',
+          };
           return http.Response(body, 200, request: request, headers: {
             'content-type': 'application/json; charset=utf-8',
           });
@@ -48,6 +52,35 @@ void main() {
       await Supabase.instance.dispose();
     });
   }
+
+  testWidgets('일반 사용자도 댓글 알림을 조회한다', (tester) async {
+    final requests = <Uri>[];
+    await initializeSupabase(tester, requests, notifications: '''
+      [{
+        "id": "notification-1",
+        "created_at": "2026-12-15T00:00:00Z",
+        "recipient_id": "signed-in",
+        "type": "comment",
+        "is_read": false
+      }]
+    ''');
+    final session = Get.put(SessionController());
+    final controller = Get.put(NotificationController());
+    await tester.pump();
+    expect(
+        requests.where((url) => url.path.endsWith('/notifications')), isEmpty);
+
+    session.user.value =
+        ProfileModel.fromJson({'id': 'signed-in', 'nickname': '내프로필'});
+    await tester.pumpAndSettle();
+
+    expect(session.isDev.value, isFalse);
+    expect(controller.notifications.single.type, 'comment');
+    expect(controller.unreadCount, 1);
+    session.user.value = null;
+    await tester.pumpAndSettle();
+    expect(controller.hasUnread, isFalse);
+  });
 
   testWidgets('삭제된 작성자 프로필에서 닫기만 제공하고 이전 화면으로 돌아간다', (tester) async {
     final requests = <Uri>[];

@@ -19,18 +19,8 @@ class NotificationController extends GetxController
   /// 안 읽은 알림 목록 (읽으면 목록에서 제거된다)
   final notifications = <NotificationModel>[].obs;
 
-  /// [개발자 테스트 전용] 댓글 알림 기능 on/off.
-  /// 기본값 false — dev 테스터가 개발자 테스트 화면에서 켜야 동작한다.
-  final enabled = false.obs;
-
   bool get hasUnread => notifications.isNotEmpty;
   int get unreadCount => notifications.length;
-
-  /// 댓글 알림 기능을 켜고 끈다. 켜면 즉시 조회, 끄면 목록을 비운다.
-  void setEnabled(bool value) {
-    enabled.value = value;
-    fetchNotifications();
-  }
 
   @override
   void onInit() {
@@ -58,7 +48,7 @@ class NotificationController extends GetxController
   Future<void> fetchNotifications() async {
     final revision = ++_fetchRevision;
     final userId = sessionController.user.value?.id;
-    if (!enabled.value || userId == null) {
+    if (userId == null) {
       notifications.clear();
       await _syncBadge();
       return;
@@ -90,7 +80,7 @@ class NotificationController extends GetxController
       await supabase
           .from('notifications')
           .update({'is_read': true}).eq('id', notification.id);
-      if (!enabled.value || userId != sessionController.user.value?.id) return;
+      if (userId != sessionController.user.value?.id) return;
 
       // 읽음 처리 전에 시작한 조회가 이전 알림을 다시 표시하지 않도록 한다.
       _fetchRevision++;
