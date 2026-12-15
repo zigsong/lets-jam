@@ -4,7 +4,7 @@ import 'package:get/get.dart';
 import 'package:lets_jam/controllers/explore_filter_controller.dart';
 import 'package:lets_jam/models/region_enum.dart';
 import 'package:lets_jam/models/session_enum.dart';
-import 'package:lets_jam/utils/color_seed_enum.dart';
+import 'package:lets_jam/widgets/filter_reset_button.dart';
 import 'package:lets_jam/widgets/tag.dart';
 
 class ExploreFilterBar extends StatefulWidget {
@@ -100,29 +100,11 @@ class _ExploreFilterBarState extends State<ExploreFilterBar> {
                                           regionFilters.isNotEmpty)),
                         ],
                       ),
-                      GestureDetector(
-                        behavior: HitTestBehavior.opaque,
-                        onTap: () {
+                      FilterResetButton(
+                        onPressed: () {
                           setState(() => _currentFilter = null);
                           exploreFilterController.reset();
                         },
-                        child: Row(
-                          children: [
-                            Text(
-                              '초기화',
-                              style: TextStyle(
-                                  color: ColorSeed.boldOrangeRegular.color,
-                                  fontSize: 13,
-                                  height: 1.38),
-                            ),
-                            const SizedBox(width: 4),
-                            Image.asset(
-                              width: 18,
-                              height: 18,
-                              'assets/icons/filter_reset.png',
-                            ),
-                          ],
-                        ),
                       ),
                     ],
                   );

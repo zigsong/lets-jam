@@ -6,6 +6,7 @@ import 'package:lets_jam/screens/studio_screen/studio.dart';
 import 'package:lets_jam/screens/studio_screen/studio_card.dart';
 import 'package:lets_jam/screens/studio_screen/studio_like_service.dart';
 import 'package:lets_jam/utils/color_seed_enum.dart';
+import 'package:lets_jam/widgets/filter_reset_button.dart';
 import 'package:lets_jam/widgets/tag.dart';
 import 'package:lets_jam/widgets/wide_button.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
@@ -292,24 +293,7 @@ class _StudioScreenState extends State<StudioScreen>
                     ],
                   ],
                 ),
-                GestureDetector(
-                  onTap: _reset,
-                  child: Row(
-                    children: [
-                      Text(
-                        '초기화',
-                        style: TextStyle(
-                          color: ColorSeed.boldOrangeRegular.color,
-                          fontSize: 13,
-                          height: 1.38,
-                        ),
-                      ),
-                      const SizedBox(width: 4),
-                      Image.asset('assets/icons/filter_reset.png',
-                          width: 18, height: 18),
-                    ],
-                  ),
-                ),
+                FilterResetButton(onPressed: _reset),
               ],
             ),
           ),
