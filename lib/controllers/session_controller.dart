@@ -34,8 +34,11 @@ class SessionController extends GetxController {
   final _concertPostsByProfile = <String, List<ConcertPost>>{}.obs;
   final _likedConcertPostsByProfile = <String, List<ConcertPost>>{}.obs;
 
-  List<ConcertPost> get concertPosts =>
-      _concertPostsByProfile[user.value?.id] ?? const <ConcertPost>[];
+  List<ConcertPost> get concertPosts {
+    final profileId = user.value?.id;
+    if (profileId == null) return const <ConcertPost>[];
+    return _concertPostsByProfile[profileId] ?? const <ConcertPost>[];
+  }
 
   void addConcertPost(ConcertPost post) {
     final profileId = user.value?.id;
@@ -44,8 +47,11 @@ class SessionController extends GetxController {
         List.unmodifiable([post, ...concertPosts]);
   }
 
-  List<ConcertPost> get likedConcertPosts =>
-      _likedConcertPostsByProfile[user.value?.id] ?? const <ConcertPost>[];
+  List<ConcertPost> get likedConcertPosts {
+    final profileId = user.value?.id;
+    if (profileId == null) return const <ConcertPost>[];
+    return _likedConcertPostsByProfile[profileId] ?? const <ConcertPost>[];
+  }
 
   void toggleConcertLike(ConcertPost post) {
     final profileId = user.value?.id;
