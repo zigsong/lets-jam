@@ -63,16 +63,9 @@ class _SettingsScreenState extends State<SettingsScreen> {
             },
           ),
         const SettingItem(
-          title: '문의하기',
-          url: 'https://forms.gle/6JcnqBmy8Aaim5qv6',
-        ),
-        const SettingItem(
-          title: '버그 제보하기',
-          url: 'https://forms.gle/9MV6DvcKfCKQTxbXA',
-        ),
-        const SettingItem(
-          title: '신고하기',
-          url: 'https://forms.gle/bim3Q77MpJZY8X6h6',
+          title: '고객지원',
+          subtitle: '문의, 버그 제보, 피드백 및 신고',
+          url: 'https://letsjam.work/support',
         ),
         SettingItem(
           title: '서비스 이용약관',
